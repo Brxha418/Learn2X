@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: learn2x
+      POSTGRES_PASSWORD: learn2x
+      POSTGRES_DB: learn2x
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://learn2x:learn2x@db:5432/learn2x?schema=public"
+    # Optionally mount the code for live reload during development
+    volumes:
+      - .:/app
+    # If you want to use development mode instead of production build, replace the command below
+    # command: sh -c "npx prisma migrate dev --name init && npm run dev"
+
+volumes:
+  postgres_data:
